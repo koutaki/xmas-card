@@ -137,7 +137,7 @@ const boom=()=>{if(!ac||ac.state!=='running')return;const t=ac.currentTime,o=ac.
 
 /* ---- 3Dの世界 ---- */
 let renderer;try{renderer=new THREE.WebGLRenderer({canvas:$('sky'),antialias:true,powerPreference:'high-performance'})}catch{}
-if(!renderer){$('sub').textContent='この端末では3Dの表示ができませんでした。別のブラウザーで開いてみてください。';$('touch').hidden=true}
+if(!renderer){$('top').hidden=true;document.body.style.background='#04171a url(still.jpg) center/contain no-repeat';$('sky').style.display='none';$('touch').hidden=true}
 else{
 const T3=THREE,V=(x,y,z)=>new T3.Vector3(x,y,z),scene=new T3.Scene(),cam=new T3.PerspectiveCamera(42,1,.1,300);
 renderer.outputEncoding=T3.sRGBEncoding;renderer.toneMapping=T3.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
