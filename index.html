@@ -35,7 +35,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .foot>*{pointer-events:auto}
 #touch{font-size:18px;min-height:56px;padding:0 32px;border-radius:28px;animation:br 2.4s ease-in-out infinite}
 @keyframes br{50%{transform:scale(1.05)}}
-.say{margin:0;text-align:center;pointer-events:none;text-shadow:0 1px 3px #04171a,0 0 14px #04171a,0 0 26px #04171a;max-width:36em;animation:up 1.4s both}
+.say{margin:0;text-align:center;pointer-events:none;text-shadow:0 1px 3px #04171a,0 0 14px #04171a,0 0 26px #04171a;max-width:36em;animation:up .8s both}
 .say b{display:block;font-size:clamp(20px,5.6vw,28px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .say span{display:block;margin-top:2px;color:var(--gold);font-size:18px}
 @keyframes up{from{opacity:0;transform:translateY(16px)}}
@@ -142,9 +142,9 @@ const link=()=>(PAGE||location.href.split('#')[0])+'#'+enc(card);
 
 /* ---- 音：オルゴール「きよしこの夜」（1818年の曲） ---- */
 let ac,out,wet,muted=false;
-const bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.preload='auto';bgm.volume=.85;
-const mark=()=>{const on=!bgm.paused&&!muted;$('mute').textContent=on?'音を消す':'音を出す';$('mute').setAttribute('aria-pressed',!on)};bgm.onplaying=bgm.onpause=mark;
-const music=()=>{if(muted||!bgm.paused)return;bgm.play().then(mark,mark)};
+const bgm=new Audio('bgm47.mp3');bgm.preload='auto';bgm.volume=.85;
+const mark=()=>{const on=!bgm.paused&&!muted;$('mute').textContent=on?'音を消す':'音を出す';$('mute').setAttribute('aria-pressed',!on)};bgm.onplaying=bgm.onpause=bgm.onended=mark;
+const music=()=>{if(muted||bgm.ended||!bgm.paused)return;bgm.play().then(mark,mark)};
 const N=s=>440*2**((s-69)/12);
 function bell(f,t,g,d=2.4,w=.5){for(const [m,v,k] of[[1,1,1],[2,.32,.6],[3.01,.16,.35],[5.4,.06,.15]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g*v,t+.004);e.gain.exponentialRampToValueAtTime(.0001,t+d*k);o.connect(e);e.connect(out);o.start(t);o.stop(t+d*k+.05)}}
 function sound(){music();if(ac){if(ac.state!=='running')ac.resume();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
@@ -302,25 +302,25 @@ const S0=V(0,1.55,6.1),TOP=V(0,H+.62,0);let act=0,at=0,T=0,yaw=0,pit=.05,vy=0,op
 const tip=(s,ms=2600)=>{$('tip').textContent=s;$('tip').classList.add('on');clearTimeout(tip.t);tip.t=setTimeout(()=>$('tip').classList.remove('on'),ms)};
 function begin(){if(act)return;sound();mark();chime(72,76,79,84);act=1;at=0;$('touch').hidden=true;$('top').style.opacity=0;burst(S0,70,3.4,['#ffd98a','#fff'],1.2);if(calm)at=99}
 function showCard(){$('hello').textContent='メリークリスマス';$('sub').textContent='';$('top').style.opacity=1;$('msg').textContent=card.msg||MSG;$('by').textContent=card.from?card.from+' より':'';$('foot').classList.add('lit');$('say').hidden=false;$('bar').hidden=false;setTimeout(()=>{if(act===3)0},2200)}
-function reset(){act=0;at=0;U.lit.value=-1;U.pw.value=0;U.form.value=0;U.aur.value=.35;yaw=0;pit=.05;opened=0;fin=0;sleigh=-1;dir=1;tar=-10;sq=0;tarai.visible=false;santa.visible=false;gifts.forEach(g=>{g.open=false;g.k=0});$('gift').dataset.n=0;$('foot').classList.remove('lit');$('say').hidden=true;$('bar').hidden=true;clearTimeout(reset.t);reset.t=setTimeout(begin,3800);$('top').style.opacity=1;$('hello').textContent=card.to?card.to+'へ':'星がともる夜';$('sub').textContent=card.from?card.from+' から、クリスマスの贈りものです':'雪の上に、星がひとつ落ちています';theme(card.th);return drawName()}
+function reset(){bgm.currentTime=0;act=0;at=0;U.lit.value=-1;U.pw.value=0;U.form.value=0;U.aur.value=.35;yaw=0;pit=.05;opened=0;fin=0;sleigh=-1;dir=1;tar=-10;sq=0;tarai.visible=false;santa.visible=false;gifts.forEach(g=>{g.open=false;g.k=0});$('gift').dataset.n=0;$('foot').classList.remove('lit');$('say').hidden=true;$('bar').hidden=true;clearTimeout(reset.t);reset.t=setTimeout(begin,1800);$('top').style.opacity=1;$('hello').textContent=card.to?card.to+'へ':'星がともる夜';$('sub').textContent=card.from?card.from+' から、クリスマスの贈りものです':'雪の上に、星がひとつ落ちています';theme(card.th);return drawName()}
 const GN=['どーん！ 花火です。火薬は多めです','犯人の雪だるま、おどって反省中！','オーロラです。電気代は0円です','サンタさん、食べすぎで少し重そう！'];
-function openGift(i){const g=gifts[i];if(act!==3||g.open)return;at=0;g.open=true;opened++;$('gift').dataset.n=opened;tip(GN[i]);chime(76,79,84,88);op.forEach(o=>o.sw=.4+R()*.6);if(i===1)tar=-1.9;const p=g.g.position.clone();p.y+=1;burst(p,90,4.2,['#ffd98a','#ffffff','#ff8a7a'],1.3);if(i===0)fwT=7;if(i===3){sleigh=0;dir=1}if(opened===4){fin=1;setTimeout(()=>{if(act===3){tip('甘い言葉には ご用心！ メリークリスマス！',4500);fwT=Math.max(fwT,12)}},6200)}}
+function openGift(i){const g=gifts[i];if(act!==3||g.open)return;at=0;g.open=true;opened++;$('gift').dataset.n=opened;tip(GN[i],1600);chime(76,79,84,88);op.forEach(o=>o.sw=.4+R()*.6);if(i===1)tar=-.95;const p=g.g.position.clone();p.y+=1;burst(p,90,4.2,['#ffd98a','#ffffff','#ff8a7a'],1.3);if(i===0)fwT=3.5;if(i===3){sleigh=0;dir=1}if(opened===4){fin=1;setTimeout(()=>{if(act===3){tip('甘い言葉には ご用心！ メリークリスマス！',4500);fwT=Math.max(fwT,5)}},6200)}}
 const mSt=V(0,0,0);
-function tick(dt){T+=dt;at+=dt;U.t.value=calm?T*.25:T;const kk=1-Math.exp(-dt*2.2);
+function tick(dt){T+=dt;at+=dt;U.t.value=calm?T*.25:T;const kk=1-Math.exp(-dt*3.6);
  if(act===0){star.position.copy(S0);star.position.y+=Math.sin(T*1.8)*.12;const sw=calm?0:Math.sin(T*.25)*.22;e2.set(Math.sin(sw)*near,3.4,4+Math.cos(sw)*near);l2.set(0,4.1,4)}
- if(act===1){const D1=9.5,k=cl(at/D1),e=k*k*(3-2*k),a=PI/2+e*PI*2*3,y=mix(S0.y,TOP.y,e),r=k<.94?mix(6.1,0,ss(0,.12,k)*.22)*0+Math.max(0,rad(cl(y-.3,0,H))+1.15+mix(1.5,0,ss(0,.2,k))):0;mSt.set(Math.cos(a)*r,y,Math.sin(a)*r);if(k>.9)mSt.lerp(TOP,ss(.9,1,k));star.position.lerp(mSt,1-Math.exp(-dt*9));if(k>=1)star.position.copy(TOP);U.lit.value=star.position.y-.2;U.pw.value=ss(0,.12,k);
+ if(act===1){const D1=4.8,k=cl(at/D1),e=k*k*(3-2*k),a=PI/2+e*PI*2*2,y=mix(S0.y,TOP.y,e),r=k<.94?mix(6.1,0,ss(0,.12,k)*.22)*0+Math.max(0,rad(cl(y-.3,0,H))+1.15+mix(1.5,0,ss(0,.2,k))):0;mSt.set(Math.cos(a)*r,y,Math.sin(a)*r);if(k>.9)mSt.lerp(TOP,ss(.9,1,k));star.position.lerp(mSt,1-Math.exp(-dt*15));if(k>=1)star.position.copy(TOP);U.lit.value=star.position.y-.2;U.pw.value=ss(0,.12,k);
   if(k<1)for(let i=0;i<5;i++)spark(star.position,rv(.55),.9+R()*.9,i%2?'#ffd98a':'#fff4d6',.26,.8);const s=Math.sin(e*PI*2)*.62,d=mix(near*.86,near*.98,k);e2.set(Math.sin(s)*d,mix(2.2,8.2,e),Math.cos(s)*d);l2.set(0,mix(2.4,7.2,e),0);
   if(k>=1){act=2;at=0;U.lit.value=H+3;burst(TOP,260,6.5,['#fff','#ffd98a','#ffe9b8'],1.9,.42,1.2);chime(72,76,79,84,88,91)}}
- if(act===2){U.form.value=cl(at/3.6);if(at>3.4||calm){act=3;at=0;U.form.value=1;showCard()}}
+ if(act===2){U.form.value=cl(at/1.8);if(at>1.7||calm){act=3;at=0;U.form.value=1;showCard()}}
  if(act>=2){star.position.copy(TOP);const sw=act===3&&!calm&&!ptr?Math.sin(T*.22)*.12:0;yaw+=vy*dt*60;vy*=Math.exp(-dt*3);yaw=cl(yaw,-.75,.75);const a=yaw+sw;e2.set(Math.sin(a)*far*Math.cos(pit),4.95+far*Math.sin(pit),Math.cos(a)*far*Math.cos(pit));l2.set(0,4.95,0)}
- if(act===3&&opened<4&&at>(opened?7:14)&&!$('joke').open){at=0;openGift(gifts.findIndex(g=>!g.open))}
+ if(act===3&&opened<4&&at>(opened?3:5)&&!$('joke').open){at=0;openGift(gifts.findIndex(g=>!g.open))}
  const kc=calm&&act>1?1:kk*(act===1?1.3:.75);eye.lerp(e2,Math.min(1,kc));look.lerp(l2,Math.min(1,kc));cam.position.copy(eye);cam.lookAt(look);TU.yw.value=Math.atan2(eye.x,eye.z);
  const P1=U.pw.value,wm=P1*(act>=2?1:cl(U.lit.value/H));star.rotation.y=act===1?T*3.2:Math.sin(T*.9)*.35+TU.yw.value;star.scale.setScalar(act>1?1.25:1.05);sg.position.copy(star.position);sg.material.depthTest=flare.material.depthTest=act===1;const fk=act===2?Math.exp(-at*1.4)*7:0;sg.scale.setScalar((act>1?5:4)+Math.sin(T*3)*.3+fk);flare.position.copy(star.position);flare.scale.setScalar((act>1?7.5:4.6)+Math.sin(T*2.3)*.6+fk*2);starL.position.copy(star.position);starL.position.z+=.5;starL.intensity=act?1.6:2.3;
  warm.intensity=wm*2.3;pool.material.opacity=wm*.34;win.color.setRGB(mix(.16,1,wm),mix(.16,.72,wm),mix(.13,.3,wm));hg.forEach((h,i)=>h.material.opacity=wm*(.5+.05*Math.sin(T*3+i)));
  op.forEach(o=>o.sw*=Math.exp(-dt*2.2));setOrn(T);U.aur.value=mix(U.aur.value,gifts[2].open?.95:act>1?.5:.35,dt*.8);
  gifts.forEach((g,i)=>{g.k=cl(g.k+(g.open?dt*1.1:0));const k=g.k,b=Math.sin(k*PI);g.lid.position.set(k*.95,.8+b*1.5-k*.62,k*.28);g.lid.rotation.z=-k*1.95;g.g.position.y=g.y+(act===3&&!g.open&&!calm?Math.max(0,Math.sin(T*2.4-i*.9)-.72)*.5:0)});
  const mk=gifts[1].open?ss(.1,1,gifts[1].k):0;man.position.y=mix(-4,.0+(mk>=1&&!calm?Math.abs(Math.sin(T*3.3))*.28:0),mk);man.rotation.z=mk>=1&&!calm?Math.sin(T*3.3)*.07:0;
- if(sleigh>=0){sleigh+=dt/(dir>0?9:5);const q=dir>0?sleigh:1-sleigh,x=mix(-30,34,q),y=mix(9.5,16.5,q)+Math.sin(sleigh*(dir>0?20:34))*(dir>0?.3:.7);santa.visible=sleigh<1;santa.scale.x=dir;santa.position.set(x,y,-30);santa.rotation.z=dir*.1;if(sleigh<1)for(let i=0;i<3;i++)spark(V(x-7*dir,y-1.6+R(),-30),rv(.6),1.6,'#ffe2a0',.42,.5);else if(dir>0){dir=-1;sleigh=0;if(act===3)tip('サンタさん、忘れもので逆もどり！',3400)}else{sleigh=-1;dir=1}}
+ if(sleigh>=0){sleigh+=dt/(dir>0?3.8:2.3);const q=dir>0?sleigh:1-sleigh,x=mix(-30,34,q),y=mix(9.5,16.5,q)+Math.sin(sleigh*(dir>0?20:34))*(dir>0?.3:.7);santa.visible=sleigh<1;santa.scale.x=dir;santa.position.set(x,y,-30);santa.rotation.z=dir*.1;if(sleigh<1)for(let i=0;i<3;i++)spark(V(x-7*dir,y-1.6+R(),-30),rv(.6),1.6,'#ffe2a0',.42,.5);else if(dir>0){dir=-1;sleigh=0;if(act===3)tip('サンタさん、忘れもので逆もどり！',2200)}else{sleigh=-1;dir=1}}
  if(tar>-9){const o=tar;tar+=dt;const F=.55,hx=.05,hy=2.12;if(tar<0)tarai.visible=false;else if(tar<F){tarai.visible=true;tarai.position.set(hx,mix(13,hy,(tar/F)**2),5.75);tarai.rotation.set(0,0,0)}else{if(o<F){const B=V(hx,hy,5.9);burst(B,110,4.4,['#ffe27a','#ffffff','#ffd98a'],1.1,.32,3);if(ac&&ac.state==='running'){const t=ac.currentTime;for(const [f,g,d] of[[311,.22,1.6],[466,.16,1.1],[742,.12,.8],[1130,.07,.5]])bell(f,t,g,d)}tip('ゴーン！ たらいが落ちてきた！',2400)}const k=cl((tar-F)/.95),e=Math.sin(k*PI);tarai.position.set(mix(hx,1.75,k),mix(hy,.12,k)+e*1.5,mix(5.75,6.7,k));tarai.rotation.set(k*.12,0,-k*PI*2)}
   const h=tar-F;sq=h>0?Math.exp(-h*3.2)*Math.cos(h*15):0}
  man.scale.set(.72*(1+sq*.35),.72*(1-sq*.5),.72*(1+sq*.35));if(gifts[1].open&&!calm)man.rotation.y=.12+Math.sin(T*3.3)*.55;
@@ -354,12 +354,11 @@ function show(){flee=0;
  if(step===1){scene2('snow','犯人、逮捕！','手口は「プレゼントあげる」という\n甘い言葉でした。','まんまと ひっかかった！');zap(700,900,.35,'sine',.12);zap(900,650,.35,'sine',.12,.36);zap(700,900,.35,'sine',.12,.72)}
  if(step===2){scene2('sign','甘い言葉を見たら\nすぐ押さない！','「無料」「当選」「プレゼント」は\n押すまえに、家族に相談してね。','はい、約束します！');chime(67,72)}
  if(step===3){scene2('box','えらい！ごほうびに\nプレゼントです','さあ、押して押して〜','受け取る');chime(72,76,79)}
- if(step===4){scene2('santa','ただいま準備中…','','');$('jbar').hidden=false;const b=$('jbar').firstChild;b.style.width='0';[[12,'トナカイを起こしています'],[58,'トナカイが二度寝しました'],[99,'サンタさんがケーキをつまみ食い中'],[99,'まだ食べています'],[100,'食べおわりました！ごちそうさま！']].forEach(([n,t],i)=>later(()=>{b.style.width=n+'%';$('jp').textContent=n+'%\n'+t;zap(300+i*70,340+i*70,.12,'triangle',.18)},i*1250+60));later(()=>$('joke').close(),6700)}}
+ if(step===4){scene2('santa','ただいま準備中…','','');$('jbar').hidden=false;const b=$('jbar').firstChild;b.style.width='0';[[12,'トナカイを起こしています'],[58,'トナカイが二度寝しました'],[99,'サンタさんがケーキをつまみ食い中'],[99,'まだ食べています'],[100,'食べおわりました！ごちそうさま！']].forEach(([n,t],i)=>later(()=>{b.style.width=n+'%';$('jp').textContent=n+'%\n'+t;zap(300+i*70,340+i*70,.12,'triangle',.18)},i*620+40));later(()=>$('joke').close(),3400)}}
 $('gift').onclick=()=>{at=0;pressed++;step=0;$('joke').showModal();sound();setTimeout(show,40)};
-const RUN=[['translate(26px,-150px) rotate(9deg) scale(.8)','おっと！'],['translate(-34px,-70px) rotate(-12deg) scale(.7)','こっちこっち〜'],['','つかまっちゃった！']];
-$('real').onclick=()=>{if(step===3&&flee<3){const [m,l]=RUN[flee++];$('real').style.transform=m;$('real').textContent=l;boing();$('jp').textContent=['ほら、また つられてる！','いま約束したばかりですよ〜！','今度は安全な本物です。\nもう一度押してください。'][flee-1];return}step++;show()};
-$('joke').addEventListener('close',()=>{jt.forEach(clearTimeout);jt=[];at=0;chime(72,76,79,84);const left=gifts.filter(g=>!g.open);if(!left.length){fwT=9;sleigh=0;dir=1;tar=0;tip('もう空っぽなので、たらいをどうぞ！',3200);return}left.forEach((g,i)=>setTimeout(()=>openGift(gifts.indexOf(g)),500+i*3000))});$('again').onclick=reset;
-$('mute').onclick=()=>{const on=wasPlaying&&!muted;muted=on;bgm.muted=muted;if(ac)out.gain.setTargetAtTime(muted?0:.8,ac.currentTime,.05);if(!muted)sound();mark()};
+$('real').onclick=()=>{if(step===3&&!flee){flee=1;$('real').style.transform='translate(20px,-196px) rotate(8deg) scale(.86)';$('real').textContent='つかまえて〜！';boing();$('jp').textContent='ほら、また つられてる！\n今度は安全な本物です。\nもう一度どうぞ。';return}step++;show()};
+$('joke').addEventListener('close',()=>{jt.forEach(clearTimeout);jt=[];at=0;chime(72,76,79,84);const left=gifts.filter(g=>!g.open);if(!left.length){fwT=9;sleigh=0;dir=1;tar=0;tip('もう空っぽなので、たらいをどうぞ！',3200);return}left.forEach((g,i)=>setTimeout(()=>openGift(gifts.indexOf(g)),300+i*1700))});$('again').onclick=reset;
+$('mute').onclick=()=>{const on=wasPlaying&&!muted;muted=on;bgm.muted=muted;if(!on&&bgm.ended)bgm.currentTime=0;if(ac)out.gain.setTargetAtTime(muted?0:.8,ac.currentTime,.05);if(!muted)sound();mark()};
 let wasPlaying=false;addEventListener('pointerdown',()=>wasPlaying=!bgm.paused,true);addEventListener('keydown',()=>wasPlaying=!bgm.paused,true);
 let wasOn=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasOn=!bgm.paused;bgm.pause();ac?.suspend()}else{if(wasOn)music();ac?.resume()}});
 
