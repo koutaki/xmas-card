@@ -30,7 +30,7 @@ const sheepSVG=(mikan=true,eyes='open')=>{let w='';const P=[[60,92,26],[84,68,28
 
 // 画面の切り替え（スマホの「戻る」でも戻れる）
 const views=['top','hinode','hitsuji','omikuji'],hooks={};let cur='top';
-function show(v){if(!views.includes(v))v='top';if(hooks[cur]?.leave&&cur!==v)hooks[cur].leave();cur=v;for(const x of views)$(x).hidden=x!==v;$('back').hidden=v==='top';$('mute').hidden=!ac;
+function show(v){if(!views.includes(v))v='top';if(v!=='top')$('ask').style.animation='none';if(hooks[cur]?.leave&&cur!==v)hooks[cur].leave();cur=v;for(const x of views)$(x).hidden=x!==v;$('back').hidden=v==='top';$('mute').hidden=!ac;
  if(v==='hinode')bgm.pause();else if(ac&&!muted)bgm.play().catch(()=>{});hooks[v]?.enter?.()}
 const go=v=>{unlock();if(v===cur)return;if(v==='top'){history.replaceState(null,'','#');show('top')}else{history.pushState(null,'','#'+v);show(v)}};
 document.addEventListener('click',e=>{unlock();const b=e.target.closest('[data-go]');if(b){ring([79,86],.07,.1);go(b.dataset.go)}});
