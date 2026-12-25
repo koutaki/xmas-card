@@ -51,6 +51,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <header class="top" id="top"><h1 id="hello">星がともる夜</h1><p id="sub">雪の上に、星がひとつ落ちています</p></header>
 <div id="tip" role="status"></div>
 <main class="foot" id="foot">
+  <button class="main" id="music" hidden>♪ 音楽を流す</button>
   <p class="say" id="say" hidden><b id="msg"></b><span id="by"></span></p>
   <button class="main" id="touch" hidden>星にふれる</button>
   <div class="bar" id="bar" hidden>
@@ -120,18 +121,14 @@ const dec=h=>{const m=/^#?c-([a-z2-7]+)$/.exec(h);if(!m)return;let b=0,n=0,o=[];
 const link=()=>(PAGE||location.href.split('#')[0])+'#'+enc(card);
 
 /* ---- 音：オルゴール「きよしこの夜」（1818年の曲） ---- */
-let ac,out,wet,muted=false,beat=0,nextT=0,timer;
+let ac,out,wet,muted=false;
+const bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.preload='auto';bgm.volume=.85;
+const mark=()=>{$('music').hidden=!bgm.paused&&!muted||$('bar').dataset.go!=='1'};bgm.onplaying=bgm.onpause=mark;
+const music=()=>{if(muted||!bgm.paused)return;bgm.play().then(mark,mark)};
 const N=s=>440*2**((s-69)/12);
-const tune=[];{const G=67,A=69,E=64,D=74,B=71,C=72;let t=0;const p=(...a)=>{for(let i=0;i<a.length;i+=2){if(a[i])tune.push([t,a[i],a[i+1]]);t+=a[i+1]}};
- const q=[G,1.5,A,.5,G,1,E,3],f=[A,2,A,1,C,1.5,B,.5,A,1,...q];
- p(...q,...q,D,2,D,1,B,3,C,2,C,1,G,3,...f,...f,D,2,D,1,77,1.5,D,.5,B,1,C,3,76,3,C,1,G,1,E,1,G,1.5,65,.5,62,1,60,3,0,3)}
-const ch='CCCCGGCCFFCCFFCCGGCCCGCC',chN={C:[48,55,64],G:[43,55,62],F:[41,57,60]},BT=.64;
 function bell(f,t,g,d=2.4,w=.5){for(const [m,v,k] of[[1,1,1],[2,.32,.6],[3.01,.16,.35],[5.4,.06,.15]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g*v,t+.004);e.gain.exponentialRampToValueAtTime(.0001,t+d*k);o.connect(e);e.connect(out);o.start(t);o.stop(t+d*k+.05)}}
-function sound(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
- out=ac.createGain();const master=ac.createDynamicsCompressor();out.connect(master);wet=ac.createConvolver();const len=ac.sampleRate*2.6,b=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(R()*2-1)*(1-i/len)**3}wet.buffer=b;const wg=ac.createGain();wg.gain.value=.35;out.connect(wet);wet.connect(wg);wg.connect(master);master.connect(ac.destination);out.gain.value=muted?0:.8;
- nextT=ac.currentTime+.4;beat=0;clearInterval(timer);timer=setInterval(play,200)}
-function play(){if(ac.state!=='running')return;if(nextT<ac.currentTime-.3)nextT=ac.currentTime+.1;while(nextT<ac.currentTime+.6){const b=beat%72;for(const [t,n,d] of tune)if(t>=b&&t<b+.5)bell(N(n+12),nextT+(t-b)*BT,.13,1.4+d*.7);
- if(Number.isInteger(b)){const c=chN[ch[Math.floor(b/3)]];bell(N(c[b%3]+(b%3?12:0)),nextT,.055,2.6)}beat+=.5;nextT+=.5*BT}}
+function sound(){music();if(ac){if(ac.state!=='running')ac.resume();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
+ out=ac.createGain();const master=ac.createDynamicsCompressor();out.connect(master);wet=ac.createConvolver();const len=ac.sampleRate*2.6,b=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(R()*2-1)*(1-i/len)**3}wet.buffer=b;const wg=ac.createGain();wg.gain.value=.35;out.connect(wet);wet.connect(wg);wg.connect(master);master.connect(ac.destination);out.gain.value=muted?0:.8;}
 const chime=(...n)=>{if(ac&&ac.state==='running')n.forEach((x,i)=>bell(N(x),ac.currentTime+i*.09,.13,2.2))};
 const boom=()=>{if(!ac||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.4);e.gain.setValueAtTime(.22,t);e.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(e);e.connect(out);o.start(t);o.stop(t+.7)};
 
@@ -280,8 +277,8 @@ addEventListener('resize',fit);
 /* 進行 */
 const S0=V(0,1.55,6.1),TOP=V(0,H+.62,0);let act=0,at=0,T=0,yaw=0,pit=.05,vy=0,opened=0,fin=0,fwT=0,ptr=null;const eye=V(0,3.4,15),look=V(0,3,0),e2=V(0,0,0),l2=V(0,0,0),sp0=V(0,0,0);
 const tip=(s,ms=2600)=>{$('tip').textContent=s;$('tip').classList.add('on');clearTimeout(tip.t);tip.t=setTimeout(()=>$('tip').classList.remove('on'),ms)};
-function begin(){if(act)return;sound();chime(72,76,79,84);act=1;at=0;$('touch').hidden=true;$('top').style.opacity=0;burst(S0,70,3.4,['#ffd98a','#fff'],1.2);if(calm)at=99}
-function showCard(){$('hello').textContent='メリークリスマス';$('sub').textContent='';$('top').style.opacity=1;$('msg').textContent=card.msg||MSG;$('by').textContent=card.from?card.from+' より':'';$('foot').classList.add('lit');$('say').hidden=false;$('bar').hidden=false;setTimeout(()=>{if(act===3)ac&&ac.state==='running'?0:tip('画面にさわると、音楽が流れます',4200)},2200)}
+function begin(){if(act)return;$('bar').dataset.go='1';sound();mark();chime(72,76,79,84);act=1;at=0;$('touch').hidden=true;$('top').style.opacity=0;burst(S0,70,3.4,['#ffd98a','#fff'],1.2);if(calm)at=99}
+function showCard(){$('hello').textContent='メリークリスマス';$('sub').textContent='';$('top').style.opacity=1;$('msg').textContent=card.msg||MSG;$('by').textContent=card.from?card.from+' より':'';$('foot').classList.add('lit');$('say').hidden=false;$('bar').hidden=false;setTimeout(()=>{if(act===3)0},2200)}
 function reset(){act=0;at=0;U.lit.value=-1;U.pw.value=0;U.form.value=0;U.aur.value=.35;yaw=0;pit=.05;opened=0;fin=0;sleigh=-1;santa.visible=false;gifts.forEach(g=>{g.open=false;g.k=0});$('gift').textContent='プレゼント 0/4';$('gift').disabled=false;$('foot').classList.remove('lit');$('say').hidden=true;$('bar').hidden=true;clearTimeout(reset.t);reset.t=setTimeout(begin,3800);$('top').style.opacity=1;$('hello').textContent=card.to?card.to+'へ':'星がともる夜';$('sub').textContent=card.from?card.from+' から、クリスマスの贈りものです':'雪の上に、星がひとつ落ちています';theme(card.th);return drawName()}
 const GN=['花火が上がった！','雪だるまが遊びにきた！','オーロラがひろがった！','サンタさんが飛んでいく！'];
 function openGift(i){const g=gifts[i];if(act!==3||g.open)return;at=0;g.open=true;opened++;$('gift').textContent=`プレゼント ${opened}/4`;tip(GN[i]);chime(76,79,84,88);const p=g.g.position.clone();p.y+=1;burst(p,90,4.2,['#ffd98a','#ffffff','#ff8a7a'],1.3);if(i===0)fwT=7;if(i===3)sleigh=0;if(opened===4){$('gift').disabled=true;fin=1;setTimeout(()=>{if(act===3){tip('4つぜんぶ見つけた！ メリークリスマス！',4500);fwT=Math.max(fwT,12)}},4200)}}
@@ -316,9 +313,9 @@ const tap=(x,y)=>{mp.set(x/innerWidth*2-1,1-y/innerHeight*2);ray.setFromCamera(m
 cvs.addEventListener('pointerdown',e=>{ptr={x:e.clientX,y:e.clientY};moved=0;try{cvs.setPointerCapture(e.pointerId)}catch{}});
 cvs.addEventListener('pointermove',e=>{if(!ptr)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;moved+=Math.abs(dx)+Math.abs(dy);ptr={x:e.clientX,y:e.clientY};if(act===3&&moved>8){vy=-dx*.0012;yaw-=dx*.003;pit=cl(pit+dy*.002,.0,.34)}});
 cvs.addEventListener('pointerup',e=>{if(moved<=8)tap(e.clientX,e.clientY);ptr=null});cvs.addEventListener('pointercancel',()=>ptr=null);
-$('touch').onclick=begin;$('gift').onclick=()=>{const i=gifts.findIndex(g=>!g.open);if(i>=0)openGift(i)};$('again').onclick=reset;
-$('mute').onclick=()=>{muted=!muted;if(ac)out.gain.setTargetAtTime(muted?0:.8,ac.currentTime,.05);$('mute').textContent=muted?'音を出す':'音を消す';$('mute').setAttribute('aria-pressed',muted)};
-document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+$('touch').onclick=begin;$('music').onclick=()=>{if(muted)$('mute').click();else sound()};$('gift').onclick=()=>{const i=gifts.findIndex(g=>!g.open);if(i>=0)openGift(i)};$('again').onclick=reset;
+$('mute').onclick=()=>{muted=!muted;bgm.muted=muted;if(!muted)music();mark();if(ac)out.gain.setTargetAtTime(muted?0:.8,ac.currentTime,.05);$('mute').textContent=muted?'音を出す':'音を消す';$('mute').setAttribute('aria-pressed',muted)};
+let wasOn=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasOn=!bgm.paused;bgm.pause();ac?.suspend()}else{if(wasOn)music();ac?.resume()}});
 
 /* カード作り */
 const NOTE=$('note').textContent,read=()=>{card={to:$('fto').value.trim(),msg:$('fmsg').value.trim()||MSG,from:$('ffrom').value.trim(),th:+document.querySelector('[name=th]:checked').value};$('line').href='https://line.me/R/share?text='+encodeURIComponent((card.to?card.to+'へ。':'')+'クリスマスの贈りものです。雪の上の星にふれてみてください。\n'+link())};
