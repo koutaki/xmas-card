@@ -51,11 +51,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <header class="top" id="top"><h1 id="hello">星がともる夜</h1><p id="sub">雪の上に、星がひとつ落ちています</p></header>
 <div id="tip" role="status"></div>
 <main class="foot" id="foot">
-  <button class="main" id="music" hidden>♪ 音楽を流す</button>
   <p class="say" id="say" hidden><b id="msg"></b><span id="by"></span></p>
   <button class="main" id="touch" hidden>星にふれる</button>
   <div class="bar" id="bar" hidden>
-    <button id="gift">プレゼント 0/4</button>
+    <button class="main" id="gift">プレゼントを受け取る</button>
     <button id="mute" aria-pressed="false">音を消す</button>
     <button id="again">もう一度</button>
     <button class="main" id="make" hidden>カード作り</button>
@@ -83,6 +82,21 @@ fieldset label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2
 .note{margin:0;font-size:14px;line-height:1.6;color:#3d5a55}
 @media(min-width:640px){dialog{margin:auto;border-radius:24px}}
 </style>
+<style>
+#joke{margin:auto;width:min(340px,calc(100% - 32px));border-radius:20px;border:5px solid #c8283a;text-align:center;animation:pop .45s cubic-bezier(.3,1.7,.5,1)}
+#joke div{padding:22px 18px 20px;display:grid;gap:12px;justify-items:center}
+#joke svg{width:96px;height:auto}
+#joke h2{margin:0;font-size:27px;line-height:1.35;color:#b81e33}
+#joke p{margin:0;line-height:1.7}
+#joke button{width:100%;background:#17524c;color:#fff}
+@keyframes pop{from{transform:scale(.5) rotate(-6deg)}}
+</style>
+<dialog id="joke" aria-labelledby="jh"><div>
+<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M60 6 114 100Q116 106 109 106H11Q4 106 6 100Z" fill="#ffcf4d" stroke="#3b2a12" stroke-width="5" stroke-linejoin="round"/><circle cx="46" cy="66" r="4.5" fill="#3b2a12"/><path d="M69 66q5-6 10 0" fill="none" stroke="#3b2a12" stroke-width="4" stroke-linecap="round"/><path d="M42 80q18 18 36 0" fill="none" stroke="#3b2a12" stroke-width="4" stroke-linecap="round"/><path d="M34 40Q48 4 78 14 96 20 97 38 86 28 80 32L88 44Z" fill="#c8283a"/><rect x="29" y="37" width="64" height="12" rx="6" fill="#fff" stroke="#d8d2c4"/><circle cx="98" cy="42" r="7" fill="#fff" stroke="#d8d2c4"/></svg>
+<h2 id="jh">クリック詐欺に<br>ご注意！</h2>
+<p>…なんちゃって、冗談です。<br>このカードは安心してくださいね。</p>
+<button type="button" id="real" autofocus>本物のプレゼントを受け取る</button>
+</div></dialog>
 <dialog id="dlg" aria-labelledby="dh">
 <form id="form">
   <h2 id="dh">あなたのカードを作る</h2>
@@ -123,7 +137,7 @@ const link=()=>(PAGE||location.href.split('#')[0])+'#'+enc(card);
 /* ---- 音：オルゴール「きよしこの夜」（1818年の曲） ---- */
 let ac,out,wet,muted=false;
 const bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.preload='auto';bgm.volume=.85;
-const mark=()=>{$('music').hidden=!bgm.paused&&!muted||$('bar').dataset.go!=='1'};bgm.onplaying=bgm.onpause=mark;
+const mark=()=>{const on=!bgm.paused&&!muted;$('mute').textContent=on?'音を消す':'音を出す';$('mute').setAttribute('aria-pressed',!on)};bgm.onplaying=bgm.onpause=mark;
 const music=()=>{if(muted||!bgm.paused)return;bgm.play().then(mark,mark)};
 const N=s=>440*2**((s-69)/12);
 function bell(f,t,g,d=2.4,w=.5){for(const [m,v,k] of[[1,1,1],[2,.32,.6],[3.01,.16,.35],[5.4,.06,.15]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g*v,t+.004);e.gain.exponentialRampToValueAtTime(.0001,t+d*k);o.connect(e);e.connect(out);o.start(t);o.stop(t+d*k+.05)}}
@@ -277,11 +291,11 @@ addEventListener('resize',fit);
 /* 進行 */
 const S0=V(0,1.55,6.1),TOP=V(0,H+.62,0);let act=0,at=0,T=0,yaw=0,pit=.05,vy=0,opened=0,fin=0,fwT=0,ptr=null;const eye=V(0,3.4,15),look=V(0,3,0),e2=V(0,0,0),l2=V(0,0,0),sp0=V(0,0,0);
 const tip=(s,ms=2600)=>{$('tip').textContent=s;$('tip').classList.add('on');clearTimeout(tip.t);tip.t=setTimeout(()=>$('tip').classList.remove('on'),ms)};
-function begin(){if(act)return;$('bar').dataset.go='1';sound();mark();chime(72,76,79,84);act=1;at=0;$('touch').hidden=true;$('top').style.opacity=0;burst(S0,70,3.4,['#ffd98a','#fff'],1.2);if(calm)at=99}
+function begin(){if(act)return;sound();mark();chime(72,76,79,84);act=1;at=0;$('touch').hidden=true;$('top').style.opacity=0;burst(S0,70,3.4,['#ffd98a','#fff'],1.2);if(calm)at=99}
 function showCard(){$('hello').textContent='メリークリスマス';$('sub').textContent='';$('top').style.opacity=1;$('msg').textContent=card.msg||MSG;$('by').textContent=card.from?card.from+' より':'';$('foot').classList.add('lit');$('say').hidden=false;$('bar').hidden=false;setTimeout(()=>{if(act===3)0},2200)}
-function reset(){act=0;at=0;U.lit.value=-1;U.pw.value=0;U.form.value=0;U.aur.value=.35;yaw=0;pit=.05;opened=0;fin=0;sleigh=-1;santa.visible=false;gifts.forEach(g=>{g.open=false;g.k=0});$('gift').textContent='プレゼント 0/4';$('gift').disabled=false;$('foot').classList.remove('lit');$('say').hidden=true;$('bar').hidden=true;clearTimeout(reset.t);reset.t=setTimeout(begin,3800);$('top').style.opacity=1;$('hello').textContent=card.to?card.to+'へ':'星がともる夜';$('sub').textContent=card.from?card.from+' から、クリスマスの贈りものです':'雪の上に、星がひとつ落ちています';theme(card.th);return drawName()}
+function reset(){act=0;at=0;U.lit.value=-1;U.pw.value=0;U.form.value=0;U.aur.value=.35;yaw=0;pit=.05;opened=0;fin=0;sleigh=-1;santa.visible=false;gifts.forEach(g=>{g.open=false;g.k=0});$('gift').dataset.n=0;$('foot').classList.remove('lit');$('say').hidden=true;$('bar').hidden=true;clearTimeout(reset.t);reset.t=setTimeout(begin,3800);$('top').style.opacity=1;$('hello').textContent=card.to?card.to+'へ':'星がともる夜';$('sub').textContent=card.from?card.from+' から、クリスマスの贈りものです':'雪の上に、星がひとつ落ちています';theme(card.th);return drawName()}
 const GN=['花火が上がった！','雪だるまが遊びにきた！','オーロラがひろがった！','サンタさんが飛んでいく！'];
-function openGift(i){const g=gifts[i];if(act!==3||g.open)return;at=0;g.open=true;opened++;$('gift').textContent=`プレゼント ${opened}/4`;tip(GN[i]);chime(76,79,84,88);const p=g.g.position.clone();p.y+=1;burst(p,90,4.2,['#ffd98a','#ffffff','#ff8a7a'],1.3);if(i===0)fwT=7;if(i===3)sleigh=0;if(opened===4){$('gift').disabled=true;fin=1;setTimeout(()=>{if(act===3){tip('4つぜんぶ見つけた！ メリークリスマス！',4500);fwT=Math.max(fwT,12)}},4200)}}
+function openGift(i){const g=gifts[i];if(act!==3||g.open)return;at=0;g.open=true;opened++;$('gift').dataset.n=opened;tip(GN[i]);chime(76,79,84,88);const p=g.g.position.clone();p.y+=1;burst(p,90,4.2,['#ffd98a','#ffffff','#ff8a7a'],1.3);if(i===0)fwT=7;if(i===3)sleigh=0;if(opened===4){fin=1;setTimeout(()=>{if(act===3){tip('4つぜんぶ見つけた！ メリークリスマス！',4500);fwT=Math.max(fwT,12)}},4200)}}
 const mSt=V(0,0,0);
 function tick(dt){T+=dt;at+=dt;U.t.value=calm?T*.25:T;const kk=1-Math.exp(-dt*2.2);
  if(act===0){star.position.copy(S0);star.position.y+=Math.sin(T*1.8)*.12;const sw=calm?0:Math.sin(T*.25)*.22;e2.set(Math.sin(sw)*near,3.4,4+Math.cos(sw)*near);l2.set(0,4.1,4)}
@@ -290,7 +304,7 @@ function tick(dt){T+=dt;at+=dt;U.t.value=calm?T*.25:T;const kk=1-Math.exp(-dt*2.
   if(k>=1){act=2;at=0;U.lit.value=H+3;burst(TOP,260,6.5,['#fff','#ffd98a','#ffe9b8'],1.9,.42,1.2);chime(72,76,79,84,88,91)}}
  if(act===2){U.form.value=cl(at/3.6);if(at>3.4||calm){act=3;at=0;U.form.value=1;showCard()}}
  if(act>=2){star.position.copy(TOP);const sw=act===3&&!calm&&!ptr?Math.sin(T*.22)*.12:0;yaw+=vy*dt*60;vy*=Math.exp(-dt*3);yaw=cl(yaw,-.75,.75);const a=yaw+sw;e2.set(Math.sin(a)*far*Math.cos(pit),4.95+far*Math.sin(pit),Math.cos(a)*far*Math.cos(pit));l2.set(0,4.95,0)}
- if(act===3&&opened<4&&at>7){at=0;openGift(gifts.findIndex(g=>!g.open))}
+ if(act===3&&opened<4&&at>(opened?7:14)&&!$('joke').open){at=0;openGift(gifts.findIndex(g=>!g.open))}
  const kc=calm&&act>1?1:kk*(act===1?1.3:.75);eye.lerp(e2,Math.min(1,kc));look.lerp(l2,Math.min(1,kc));cam.position.copy(eye);cam.lookAt(look);TU.yw.value=Math.atan2(eye.x,eye.z);
  const P1=U.pw.value,wm=P1*(act>=2?1:cl(U.lit.value/H));star.rotation.y=act===1?T*3.2:Math.sin(T*.9)*.35+TU.yw.value;star.scale.setScalar(act>1?1.25:1.05);sg.position.copy(star.position);sg.material.depthTest=flare.material.depthTest=act===1;const fk=act===2?Math.exp(-at*1.4)*7:0;sg.scale.setScalar((act>1?5:4)+Math.sin(T*3)*.3+fk);flare.position.copy(star.position);flare.scale.setScalar((act>1?7.5:4.6)+Math.sin(T*2.3)*.6+fk*2);starL.position.copy(star.position);starL.position.z+=.5;starL.intensity=act?1.6:2.3;
  warm.intensity=wm*2.3;pool.material.opacity=wm*.34;win.color.setRGB(mix(.16,1,wm),mix(.16,.72,wm),mix(.13,.3,wm));hg.forEach((h,i)=>h.material.opacity=wm*(.5+.05*Math.sin(T*3+i)));
@@ -313,8 +327,11 @@ const tap=(x,y)=>{mp.set(x/innerWidth*2-1,1-y/innerHeight*2);ray.setFromCamera(m
 cvs.addEventListener('pointerdown',e=>{ptr={x:e.clientX,y:e.clientY};moved=0;try{cvs.setPointerCapture(e.pointerId)}catch{}});
 cvs.addEventListener('pointermove',e=>{if(!ptr)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;moved+=Math.abs(dx)+Math.abs(dy);ptr={x:e.clientX,y:e.clientY};if(act===3&&moved>8){vy=-dx*.0012;yaw-=dx*.003;pit=cl(pit+dy*.002,.0,.34)}});
 cvs.addEventListener('pointerup',e=>{if(moved<=8)tap(e.clientX,e.clientY);ptr=null});cvs.addEventListener('pointercancel',()=>ptr=null);
-$('touch').onclick=begin;$('music').onclick=()=>{if(muted)$('mute').click();else sound()};$('gift').onclick=()=>{const i=gifts.findIndex(g=>!g.open);if(i>=0)openGift(i)};$('again').onclick=reset;
-$('mute').onclick=()=>{muted=!muted;bgm.muted=muted;if(!muted)music();mark();if(ac)out.gain.setTargetAtTime(muted?0:.8,ac.currentTime,.05);$('mute').textContent=muted?'音を出す':'音を消す';$('mute').setAttribute('aria-pressed',muted)};
+$('touch').onclick=begin;$('gift').onclick=()=>{at=0;$('joke').showModal();sound();setTimeout(()=>chime(55,54),60)};
+$('joke').addEventListener('close',()=>{at=0;chime(72,76,79,84);const left=gifts.filter(g=>!g.open);if(!left.length){fwT=9;sleigh=0;tip('おかわりの花火です！',3000);return}left.forEach((g,i)=>setTimeout(()=>openGift(gifts.indexOf(g)),500+i*1900))});
+$('real').onclick=()=>$('joke').close();$('again').onclick=reset;
+$('mute').onclick=()=>{const on=wasPlaying&&!muted;muted=on;bgm.muted=muted;if(ac)out.gain.setTargetAtTime(muted?0:.8,ac.currentTime,.05);if(!muted)sound();mark()};
+let wasPlaying=false;addEventListener('pointerdown',()=>wasPlaying=!bgm.paused,true);addEventListener('keydown',()=>wasPlaying=!bgm.paused,true);
 let wasOn=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasOn=!bgm.paused;bgm.pause();ac?.suspend()}else{if(wasOn)music();ac?.resume()}});
 
 /* カード作り */
