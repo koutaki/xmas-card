@@ -274,7 +274,7 @@ async function drawName(){const s=(card.to||card.from||'Merry Christmas').trim()
  if(!q.length)return;const cx=(x0+x1)/2,cy=(y0+y1)/2,n=q.length/2;tw=(x1-x0)/100;thh=(y1-y0)/100;for(let i=0;i<TN;i++){const j=(R()*n|0)*2;ta.set([(q[j]+R()*2-cx)/100,-(q[j+1]+R()*2-cy)/100,0],i*3)}tg.attributes.position.needsUpdate=true;fit()}
 
 /* 画面に合わせる */
-let far=22,near=14,wide=false;function fit(){const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,2);renderer.setPixelRatio(dp);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const k=Math.tan(cam.fov*PI/360);U.px.value=h*dp/(2*k);wide=w>h;far=Math.max(23/2/k,8.8/2/(k*cam.aspect));near=Math.max(12/2/k,6.2/2/(k*cam.aspect));const vw=2*k*(far-1)*cam.aspect;TU.sc.value=Math.min(vw*.84/tw,2.9/thh,12/tw);TU.org.value.y=11.25+thh*TU.sc.value/2}
+let far=22,near=14,wide=false,low=0;function fit(){const w=innerWidth,h=innerHeight,dp=low===2?.6:Math.min(devicePixelRatio||1,low?1:2);renderer.setPixelRatio(dp);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const k=Math.tan(cam.fov*PI/360);U.px.value=h*dp/(2*k);wide=w>h;far=Math.max(23/2/k,8.8/2/(k*cam.aspect));near=Math.max(12/2/k,6.2/2/(k*cam.aspect));const vw=2*k*(far-1)*cam.aspect;TU.sc.value=Math.min(vw*.84/tw,2.9/thh,12/tw);TU.org.value.y=11.25+thh*TU.sc.value/2}
 addEventListener('resize',fit);
 
 /* 進行 */
@@ -332,7 +332,7 @@ const start=d=>{card=dec(location.hash)||d?.card||card;reset();if(d?.open){fill(
 addEventListener('hashchange',()=>{const c=dec(location.hash);if(c&&enc(c)!==enc(card)){card=c;reset()}});
 fit();hot?.ready?hot.ready(start):start(hot?.data);
 for(const x of['click','touchend','pointerup'])addEventListener(x,sound,{passive:true});
-let last=0,slow=0,low=false;const loop=n=>{requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;tick(Math.min(raw||.016,.05));renderer.render(scene,cam);if(!low&&raw>.034&&raw<.3){if(++slow>70){low=true;renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight,false);U.px.value=innerHeight/(2*Math.tan(cam.fov*PI/360))}}else slow=Math.max(0,slow-1)};
+let last=0,slow=0,n0=0;const loop=n=>{requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;let left=n0?Math.min(raw,1):.016;n0=1;while(left>.0001){const q=Math.min(left,.05);tick(q);left-=q}renderer.render(scene,cam);if(raw>.034&&raw<1.5&&low<2){slow+=raw;if(slow>1.6){slow=0;low++;const d=low===1?Math.min(devicePixelRatio||1,1):.6;renderer.setPixelRatio(d);renderer.setSize(innerWidth,innerHeight,false);U.px.value=innerHeight*d/(2*Math.tan(cam.fov*PI/360))}}else slow=Math.max(0,slow-.02)};
 window.xmas={tick,draw:()=>renderer.render(scene,cam),begin,openGift,enc,dec};
 if(!window.xmasStill)requestAnimationFrame(loop);
 }
